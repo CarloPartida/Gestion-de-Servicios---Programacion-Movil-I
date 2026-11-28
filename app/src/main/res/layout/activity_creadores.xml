@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".creadores"
+    android:orientation="vertical"
+    android:background="#4C575E">
+
+    <include
+        android:id="@+id/toolbar"
+        layout="@layout/toolbar"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Creadores"
+        android:textColor="@color/white"
+        android:textSize="30sp"
+        android:layout_marginLeft="140dp"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="187dp"
+        android:orientation="horizontal"
+        android:layout_marginTop="70dp">
+
+        <ImageView
+            android:layout_width="205dp"
+            android:layout_height="match_parent"
+            android:src="@drawable/mart" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Carlo Giovanni Partida López
+            24100198 - 6F"
+            android:textSize="25sp"
+            android:textColor="@color/white"
+            android:layout_marginLeft="2dp"
+            android:layout_marginTop="40dp"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="187dp"
+        android:orientation="horizontal"
+        android:layout_marginTop="50dp">
+
+        <ImageView
+            android:layout_width="205dp"
+            android:layout_height="match_parent"
+            android:src="@drawable/mart" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="José Leonnardo Montes Cruz
+            23100147 - 6F"
+            android:textSize="25sp"
+            android:textColor="@color/white"
+            android:layout_marginLeft="2dp"
+            android:layout_marginTop="40dp"/>
+
+    </LinearLayout>
+
+
+
+
+</LinearLayout>
