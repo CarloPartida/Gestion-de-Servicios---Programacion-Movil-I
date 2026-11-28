@@ -184,8 +184,7 @@ class registro : AppCompatActivity() {
                     this, "Deben de tener solo texto",
                     Toast.LENGTH_LONG
                 ).show()
-            } else {   //Si todo es valido, guardamos
-
+            } else {
                 val infoReg = datos(
                     nombreDatos = NombreReg.text.toString(),
                     apePaDatos = ApePaternoReg.text.toString(),
