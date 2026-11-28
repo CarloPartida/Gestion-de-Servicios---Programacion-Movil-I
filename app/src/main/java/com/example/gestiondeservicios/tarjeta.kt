@@ -1,19 +1,25 @@
 package com.example.gestiondeservicios
 
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import java.util.jar.Manifest
 
 class tarjeta : AppCompatActivity() {
     private val REQUEST_CALL=1
     private lateinit var NombreCard: TextView
     private lateinit var ApepatCard: TextView
-    private lateinit var ApematCard: TextView
+    private lateinit var HoraCard: TextView
     private lateinit var LocalidadCard: TextView
     private lateinit var TipodispCard: TextView
     private lateinit var ModeloCard: TextView
@@ -26,10 +32,11 @@ class tarjeta : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        setContentView(R.layout.activity_tarjeta)
 
         NombreCard = findViewById<TextView>(R.id.tarjNomb)
         ApepatCard = findViewById<TextView>(R.id.tarjApepat)
-        ApematCard = findViewById<TextView>(R.id.tarjApemat)
+        HoraCard = findViewById<TextView>(R.id.tarjHora)
         LocalidadCard = findViewById<TextView>(R.id.tarjLocalidad)
         TipodispCard = findViewById<TextView>(R.id.tarjDisp)
         ModeloCard = findViewById<TextView>(R.id.tarjModelo)
@@ -42,7 +49,20 @@ class tarjeta : AppCompatActivity() {
 
         MarcarCard.setOnClickListener { llamar() }
 
-        setContentView(R.layout.activity_tarjeta)
+        val posicion: Int
+        posicion = intent.getIntExtra("pos",-1)
+        val item = servicio.registroServicio[posicion];
+        NombreCard.text = item.nombreDatos;
+        ApepatCard.text = item.apePaDatos;
+        HoraCard.text = item.horaDatos;
+        LocalidadCard.text = item.localidadDatos;
+        TipodispCard.text = item.tipoDispDatos;
+        ModeloCard.text = item.modeloDatos;
+        PrecioCard.text = item.precioDatos.toString();
+        FechaCard.text = item.fechaDatos;
+        TelefonoCard.text = item.telefonoDatos.toString();
+        PriorCard.text = item.prioridadDatos;
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
@@ -51,6 +71,17 @@ class tarjeta : AppCompatActivity() {
     }
 
     private fun llamar() {
-        TODO("Not yet implemented")
+        if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.CALL_PHONE)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this,
+                arrayOf(android.Manifest.permission.CALL_PHONE),
+                REQUEST_CALL)
+        }else
+        {
+            val intent = Intent(Intent.ACTION_CALL)
+            intent.data = Uri.parse(
+                "tel:" + TelefonoCard.text.toString())
+            startActivity(intent) }
     }
 }

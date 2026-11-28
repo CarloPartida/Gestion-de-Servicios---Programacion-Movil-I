@@ -2,6 +2,7 @@ package com.example.gestiondeservicios
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
@@ -14,9 +15,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
+import kotlin.jvm.java
 
-private val opcionesTipodisp = arrayOf("Selecciona el tipo", "Lenovo", "HP", "Thinkpad")
-private val opcionesPrioridad = arrayOf("Selecciona la prioridad", "Baja", "Media", "Alta")
+import servicio.registroServicio
+import datos
 
 class registro : AppCompatActivity() {
 
@@ -30,10 +36,16 @@ class registro : AppCompatActivity() {
     private lateinit var FechaReg: EditText
     private lateinit var TelefonoReg: EditText
     private lateinit var PriorReg: Spinner
+    private lateinit var guardarReg: Button
+    private lateinit var verReg: Button
+    private val opcionesTipodisp = arrayOf("Selecciona el tipo", "PC", "Laptop", "Tablet")
+    private val opcionesPrioridad = arrayOf("Selecciona la prioridad", "Baja", "Media", "Alta")
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        setContentView(R.layout.activity_registro)
 
         NombreReg = findViewById<EditText>(R.id.regNombre)
         ApePaternoReg = findViewById<EditText>(R.id.regApepat)
@@ -44,7 +56,21 @@ class registro : AppCompatActivity() {
         FechaReg = findViewById<EditText>(R.id.regFecha)
         TelefonoReg = findViewById<EditText>(R.id.regTelefono)
 
-        TipoDispReg = findViewById(R.id.regTipodisp)
+        guardarReg = findViewById<Button>(R.id.regGuardar)
+        verReg = findViewById<Button>(R.id.regVer)
+
+        TipoDispReg = findViewById<Spinner>(R.id.regTipodisp)
+        PriorReg = findViewById<Spinner>(R.id.regPrior)
+
+        guardarReg.setOnClickListener { guardar() }
+        verReg.setOnClickListener { ver() }
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
         //Crea el adaptador y vuelve el Array opcionesTipodisp visibles para el Spinner
         val adapter1 = ArrayAdapter(
             this,
@@ -55,7 +81,6 @@ class registro : AppCompatActivity() {
         adapter1.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         TipoDispReg.adapter = adapter1 //Se asigna el adaptador con su Spinner
 
-        PriorReg = findViewById(R.id.regPrior)
         //Crea el adaptador y vuelve el Array opcionesPrioridad visibles para el Spinner
         val adapter2 = ArrayAdapter(
             this,
@@ -66,21 +91,9 @@ class registro : AppCompatActivity() {
         adapter2.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         PriorReg.adapter = adapter2 //Se asigna el adaptador con su Spinner
 
-        val Guardar = findViewById<Button>(R.id.btnguardar)
-        val Ver = findViewById<Button>(R.id.btnver)
-
         val toolbar: Toolbar=findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
 
-        Guardar.setOnClickListener { guardar() }
-        Ver.setOnClickListener { ver() }
-
-        setContentView(R.layout.activity_registro)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean
@@ -139,10 +152,90 @@ class registro : AppCompatActivity() {
     }
 
     private fun ver() {
-        TODO("Not yet implemented")
+        val mostrar = Intent(this, mostrar::class.java);
+        startActivity(mostrar);
     }
 
     private fun guardar() {
-        TODO("Not yet implemented")
+        val nomDats = NombreReg.text.toString();
+        val apePDats = ApePaternoReg.text.toString();
+        val horaDats = HoraReg.text.toString();
+        val localiDats = LocalidadReg.text.toString();
+        val tipoDats = TipoDispReg.selectedItem.toString();
+        val modDats = ModeloReg.text.toString();
+        val fecDat = FechaReg.text.toString();
+        val telDats = TelefonoReg.text.toString().toIntOrNull() ?: 0;
+        val precioDats = PrecioReg.text.toString().toDoubleOrNull() ?: 0.0;
+        val prioDats = PriorReg.selectedItem.toString();
+
+        // Validamos que ninguno esté vacío
+        if (nomDats.isEmpty() || apePDats.isEmpty() || horaDats.isEmpty() ||
+            localiDats.isEmpty() || tipoDats.isEmpty() || modDats.isEmpty() ||
+            fecDat.isEmpty() || prioDats.isEmpty() || telDats.toString().isEmpty()
+            || precioDats.toString().isEmpty()
+        ) {
+            Toast.makeText(this, "Complete todas las casillas de datos", Toast.LENGTH_LONG).show()
+        } else {
+            if (nomDats.toDoubleOrNull() != null || apePDats.toDoubleOrNull() != null ||
+                localiDats.toDoubleOrNull() != null || modDats.toDoubleOrNull() != null ||
+                prioDats.toDoubleOrNull() != null
+            ) {
+                Toast.makeText(
+                    this, "Deben de tener solo texto",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {   //Si todo es valido, guardamos
+
+                val infoReg = datos(
+                    nombreDatos = NombreReg.text.toString(),
+                    apePaDatos = ApePaternoReg.text.toString(),
+                    horaDatos = HoraReg.text.toString(),
+                    localidadDatos = LocalidadReg.text.toString(),
+                    tipoDispDatos = TipoDispReg.selectedItem.toString(),
+                    modeloDatos = ModeloReg.text.toString(),
+                    fechaDatos = FechaReg.text.toString(),
+                    telefonoDatos = TelefonoReg.text.toString().toIntOrNull() ?: 0,
+                    precioDatos = PrecioReg.text.toString().toDoubleOrNull() ?: 0.0,
+                    prioridadDatos = PriorReg.selectedItem.toString(),
+                )
+                guardarenbd();
+                registroServicio.add(infoReg);
+                Toast.makeText(
+                    this, "Agregaste el servicio",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun guardarenbd()
+    {
+        val url = "http://192.168.100.191/ServicioBD/insertar.php"
+        val parametros = JSONObject()
+        parametros.put("nombre", NombreReg.text.toString());
+        parametros.put("apepat", ApePaternoReg.text.toString());
+        parametros.put("hora", HoraReg.text.toString());
+        parametros.put("localidad", LocalidadReg.text.toString());
+        parametros.put("tipoDisp", TipoDispReg.selectedItem.toString());
+        parametros.put("modelo", ModeloReg.text.toString());
+        parametros.put("precio", PrecioReg.text.toString().toDoubleOrNull() ?: 0.0);
+        parametros.put("fecha", FechaReg.text.toString());
+        parametros.put("telefono", TelefonoReg.text.toString().toIntOrNull() ?: 0);
+        parametros.put("prioridad", PriorReg.selectedItem.toString());
+
+        val pet = JsonObjectRequest(
+            Request.Method.POST,
+            url,
+            parametros,
+            { response ->
+                Log.d("RESPUESTA", response.toString())
+                Toast.makeText(this, response.toString(), Toast.LENGTH_LONG).show()
+            }, { error ->
+                Log.e("ERROR_VOLLEY", error.toString())
+                Toast.makeText(this, error.toString(), Toast.LENGTH_LONG).show()
+            }
+        )
+
+        Volley.newRequestQueue(this).add(pet)
     }
 }

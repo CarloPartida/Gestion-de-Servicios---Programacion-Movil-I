@@ -11,7 +11,18 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.android.volley.Request
+import com.android.volley.toolbox.JsonObjectRequest
+import com.android.volley.toolbox.Volley
+import org.json.JSONObject
+import kotlin.jvm.java
+import Adaptador
+import android.util.Log
+import com.android.volley.toolbox.JsonArrayRequest
+import servicio.registroServicio
+import datos
 
 class mostrar : AppCompatActivity() {
 
@@ -22,16 +33,24 @@ class mostrar : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_mostrar)
 
-        ServiciosList = findViewById<RecyclerView>(R.id.recview)
+        ServiciosList = findViewById<RecyclerView>(R.id.recview);
 
-        val toolbar: Toolbar=findViewById(R.id.toolbar)
-        setSupportActionBar(toolbar)
+        ServiciosList.layoutManager = LinearLayoutManager(this);
+
+        consultarbd();
+
+        val adapter = Adaptador(servicio.registroServicio);
+        ServiciosList.adapter = adapter;
+        adapter.notifyDataSetChanged();
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        val toolbar: Toolbar=findViewById(R.id.toolbar)
+        setSupportActionBar(toolbar)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean
@@ -58,7 +77,7 @@ class mostrar : AppCompatActivity() {
 
             R.id.opc3->
             {
-                val mod = Intent(this, mostrar::class.java)
+                val mod = Intent(this, modificar::class.java)
                 startActivity(mod)
             }
 
@@ -88,4 +107,44 @@ class mostrar : AppCompatActivity() {
         }
         return super.onOptionsItemSelected(item)
     }
+
+    private fun consultarbd()
+    {
+        val url = "http://192.168.100.191/ServicioBD/mostrar.php"
+
+        val pet = JsonArrayRequest(
+            Request.Method.POST,
+            url,
+            null,
+            { response ->
+                Log.d("RESPUESTA", response.toString())
+                servicio.registroServicio.clear()
+
+                for (i in 0 until response.length()) {
+                    val obj = response.getJSONObject(i)
+                    val item = datos(
+                        obj.getString("nombre"),
+                        obj.getString("apepat"),
+                        obj.getString("hora"),
+                        obj.getString("localidad"),
+                        obj.getString("tipoDisp"),
+                        obj.getString("modelo"),
+                        obj.getDouble("precio"),
+                        obj.getString("fecha"),
+                        obj.getInt("telefono"),
+                        obj.getString("prioridad")
+                    )
+                    servicio.registroServicio.add(item);
+                }
+
+                ServiciosList.adapter = Adaptador(servicio.registroServicio)
+            }, { error ->
+                Log.e("ERROR_VOLLEY", error.toString())
+                Toast.makeText(this, error.toString(), Toast.LENGTH_LONG).show()
+            }
+        )
+
+        Volley.newRequestQueue(this).add(pet)
+    }
+
 }
