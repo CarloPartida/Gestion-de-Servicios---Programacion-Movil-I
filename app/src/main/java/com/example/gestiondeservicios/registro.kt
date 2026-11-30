@@ -1,6 +1,8 @@
 package com.example.gestiondeservicios
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
@@ -41,6 +43,8 @@ class registro : AppCompatActivity() {
     private val opcionesTipodisp = arrayOf("Selecciona el tipo", "PC", "Laptop", "Tablet")
     private val opcionesPrioridad = arrayOf("Selecciona la prioridad", "Baja", "Media", "Alta")
 
+    lateinit var archivo: SharedPreferences
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +74,8 @@ class registro : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        archivo = getSharedPreferences("sesion", Context.MODE_PRIVATE)
 
         //Crea el adaptador y vuelve el Array opcionesTipodisp visibles para el Spinner
         val adapter1 = ArrayAdapter(
@@ -132,7 +138,15 @@ class registro : AppCompatActivity() {
 
             R.id.opc5->
             {
-
+                if (archivo.contains("id_usuario")){
+                    //Remueve la key de id usuario si la variable Archivo la contiene
+                    val editor = archivo.edit()
+                    editor.remove("id_usuario")
+                    editor.commit()
+                }
+                val x = Intent(this, iniciosesion::class.java)
+                startActivity(x)
+                finish()
             }
 
             R.id.opc6->
@@ -193,7 +207,7 @@ class registro : AppCompatActivity() {
                     tipoDispDatos = TipoDispReg.selectedItem.toString(),
                     modeloDatos = ModeloReg.text.toString(),
                     fechaDatos = FechaReg.text.toString(),
-                    telefonoDatos = TelefonoReg.text.toString().toIntOrNull() ?: 0,
+                    telefonoDatos = TelefonoReg.text.toString().toLongOrNull() ?: 0,
                     precioDatos = PrecioReg.text.toString().toDoubleOrNull() ?: 0.0,
                     prioridadDatos = PriorReg.selectedItem.toString(),
                 )
@@ -209,7 +223,7 @@ class registro : AppCompatActivity() {
 
     private fun guardarenbd()
     {
-        val url = "http://192.168.100.191/ServicioBD/insertar.php"
+        val url = "http://172.16.110.82/ServicioBD/insertar.php"
         val parametros = JSONObject()
         parametros.put("nombre", NombreReg.text.toString());
         parametros.put("apepat", ApePaternoReg.text.toString());
@@ -219,7 +233,7 @@ class registro : AppCompatActivity() {
         parametros.put("modelo", ModeloReg.text.toString());
         parametros.put("precio", PrecioReg.text.toString().toDoubleOrNull() ?: 0.0);
         parametros.put("fecha", FechaReg.text.toString());
-        parametros.put("telefono", TelefonoReg.text.toString().toIntOrNull() ?: 0);
+        parametros.put("telefono", TelefonoReg.text.toString().toLongOrNull() ?: 0);
         parametros.put("prioridad", PriorReg.selectedItem.toString());
 
         val pet = JsonObjectRequest(

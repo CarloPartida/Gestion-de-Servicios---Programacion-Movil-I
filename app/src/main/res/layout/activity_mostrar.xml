@@ -13,6 +13,28 @@
         android:id="@+id/toolbar"
         layout="@layout/toolbar"/>
 
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Lista de Servicios"
+            android:layout_marginLeft="10dp"
+            android:textSize="30sp"
+            android:textColor="#FFFFFF"/>
+
+        <Button
+            android:id="@+id/btnMosAgregar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="+"
+            android:layout_marginLeft="70dp"
+            android:textSize="25sp"
+            android:backgroundTint="#278BF5"/>
+    </LinearLayout>
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recview"
         android:layout_marginTop="40dp"

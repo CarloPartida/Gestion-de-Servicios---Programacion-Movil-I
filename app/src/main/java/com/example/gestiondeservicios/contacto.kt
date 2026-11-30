@@ -1,6 +1,8 @@
 package com.example.gestiondeservicios
 
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -12,6 +14,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 
 class contacto : AppCompatActivity() {
+
+    lateinit var archivo: SharedPreferences
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -26,6 +31,8 @@ class contacto : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        archivo = getSharedPreferences("sesion", Context.MODE_PRIVATE)
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean
@@ -64,7 +71,15 @@ class contacto : AppCompatActivity() {
 
             R.id.opc5->
             {
-
+                if (archivo.contains("id_usuario")){
+                    //Remueve la key de id usuario si la variable Archivo la contiene
+                    val editor = archivo.edit()
+                    editor.remove("id_usuario")
+                    editor.commit()
+                }
+                val x = Intent(this, iniciosesion::class.java)
+                startActivity(x)
+                finish()
             }
 
             R.id.opc6->

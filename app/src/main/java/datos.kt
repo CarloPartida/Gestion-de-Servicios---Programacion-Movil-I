@@ -1,7 +1,8 @@
-import java.sql.Date
-import java.sql.Time
 
 data class datos(
+
+    val idDatos: Int = 0, //Identificador
+
     val nombreDatos : String,
     val apePaDatos : String,
     val horaDatos : String,
@@ -10,6 +11,6 @@ data class datos(
     val modeloDatos : String,
     val precioDatos : Double,
     val fechaDatos : String,
-    val telefonoDatos : Int,
+    val telefonoDatos : Long,
     val prioridadDatos : String
 )

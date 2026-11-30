@@ -16,7 +16,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Modificar un Servicio"
+        android:text="Eliminar un Servicio"
         android:textSize="30dp"
         android:layout_marginLeft="67dp"
         android:textColor="@color/white"/>

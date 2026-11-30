@@ -36,7 +36,7 @@ class iniciosesion : AppCompatActivity() {
 
         botonIni.setOnClickListener { login() }
 
-        archivo=getSharedPreferences("session", Context.MODE_PRIVATE)
+        archivo = getSharedPreferences("session", Context.MODE_PRIVATE)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -46,7 +46,7 @@ class iniciosesion : AppCompatActivity() {
     }
 
     private fun login() {
-        val url = "http://192.168.100.191/ServicioBD/ingresar2.php";
+        val url = "http://172.16.110.82/ServicioBD/ingresar2.php";
         val parametros = JSONObject();
         parametros.put("user",userIni.text.toString());
         parametros.put("password", passIni.text.toString());

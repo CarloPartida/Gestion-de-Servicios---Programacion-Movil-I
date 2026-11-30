@@ -19,7 +19,10 @@ import com.android.volley.toolbox.Volley
 import org.json.JSONObject
 import kotlin.jvm.java
 import Adaptador
+import android.content.Context
+import android.content.SharedPreferences
 import android.util.Log
+import android.widget.Button
 import com.android.volley.toolbox.JsonArrayRequest
 import servicio.registroServicio
 import datos
@@ -27,6 +30,9 @@ import datos
 class mostrar : AppCompatActivity() {
 
     lateinit var ServiciosList: RecyclerView
+    lateinit var btnAgregarMos: Button
+
+    lateinit var archivo: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,8 +40,11 @@ class mostrar : AppCompatActivity() {
         setContentView(R.layout.activity_mostrar)
 
         ServiciosList = findViewById<RecyclerView>(R.id.recview);
+        btnAgregarMos = findViewById<Button>(R.id.btnMosAgregar)
 
         ServiciosList.layoutManager = LinearLayoutManager(this);
+
+        btnAgregarMos.setOnClickListener { registro() }
 
         consultarbd();
 
@@ -48,6 +57,8 @@ class mostrar : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        archivo = getSharedPreferences("sesion", Context.MODE_PRIVATE)
 
         val toolbar: Toolbar=findViewById(R.id.toolbar)
         setSupportActionBar(toolbar)
@@ -89,7 +100,15 @@ class mostrar : AppCompatActivity() {
 
             R.id.opc5->
             {
-
+                if (archivo.contains("id_usuario")){
+                    //Remueve la key de id usuario si la variable Archivo la contiene
+                    val editor = archivo.edit()
+                    editor.remove("id_usuario")
+                    editor.commit()
+                }
+                val x = Intent(this, iniciosesion::class.java)
+                startActivity(x)
+                finish()
             }
 
             R.id.opc6->
@@ -110,7 +129,7 @@ class mostrar : AppCompatActivity() {
 
     private fun consultarbd()
     {
-        val url = "http://192.168.100.191/ServicioBD/mostrar.php"
+        val url = "http://172.16.110.82/ServicioBD/mostrar.php"
 
         val pet = JsonArrayRequest(
             Request.Method.POST,
@@ -123,6 +142,7 @@ class mostrar : AppCompatActivity() {
                 for (i in 0 until response.length()) {
                     val obj = response.getJSONObject(i)
                     val item = datos(
+                        obj.getInt("id"),
                         obj.getString("nombre"),
                         obj.getString("apepat"),
                         obj.getString("hora"),
@@ -131,7 +151,7 @@ class mostrar : AppCompatActivity() {
                         obj.getString("modelo"),
                         obj.getDouble("precio"),
                         obj.getString("fecha"),
-                        obj.getInt("telefono"),
+                        obj.getLong("telefono"),
                         obj.getString("prioridad")
                     )
                     servicio.registroServicio.add(item);
@@ -145,6 +165,12 @@ class mostrar : AppCompatActivity() {
         )
 
         Volley.newRequestQueue(this).add(pet)
+    }
+
+    private fun registro()
+    {
+        val regMos = Intent(this, registro::class.java)
+        startActivity(regMos)
     }
 
 }
