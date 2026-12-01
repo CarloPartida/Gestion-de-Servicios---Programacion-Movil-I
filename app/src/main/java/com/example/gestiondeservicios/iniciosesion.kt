@@ -46,7 +46,7 @@ class iniciosesion : AppCompatActivity() {
     }
 
     private fun login() {
-        val url = "http://172.16.110.82/ServicioBD/ingresar2.php";
+        val url = "http://192.168.100.169/ServicioBD/ingresar2.php";
         val parametros = JSONObject();
         parametros.put("user",userIni.text.toString());
         parametros.put("password", passIni.text.toString());

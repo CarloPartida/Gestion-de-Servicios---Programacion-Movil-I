@@ -30,7 +30,7 @@
         <ImageView
             android:layout_width="205dp"
             android:layout_height="match_parent"
-            android:src="@drawable/mart" />
+            android:src="@drawable/carlo" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -53,7 +53,7 @@
         <ImageView
             android:layout_width="205dp"
             android:layout_height="match_parent"
-            android:src="@drawable/mart" />
+            android:src="@drawable/leo" />
 
         <TextView
             android:layout_width="wrap_content"

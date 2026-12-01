@@ -171,59 +171,62 @@ class registro : AppCompatActivity() {
     }
 
     private fun guardar() {
-        val nomDats = NombreReg.text.toString();
-        val apePDats = ApePaternoReg.text.toString();
-        val horaDats = HoraReg.text.toString();
-        val localiDats = LocalidadReg.text.toString();
-        val tipoDats = TipoDispReg.selectedItem.toString();
-        val modDats = ModeloReg.text.toString();
-        val fecDat = FechaReg.text.toString();
-        val telDats = TelefonoReg.text.toString().toIntOrNull() ?: 0;
-        val precioDats = PrecioReg.text.toString().toDoubleOrNull() ?: 0.0;
-        val prioDats = PriorReg.selectedItem.toString();
+        val nomDats = NombreReg.text.toString()
+        val apePDats = ApePaternoReg.text.toString()
+        val horaDats = HoraReg.text.toString()
+        val localiDats = LocalidadReg.text.toString()
+        val tipoDats = TipoDispReg.selectedItem.toString()
+        val modDats = ModeloReg.text.toString()
+        val fecDat = FechaReg.text.toString()
+        val telTexto = TelefonoReg.text.toString()
+        val precioTexto = PrecioReg.text.toString()
+        val prioDats = PriorReg.selectedItem.toString()
 
         // Validamos que ninguno esté vacío
         if (nomDats.isEmpty() || apePDats.isEmpty() || horaDats.isEmpty() ||
             localiDats.isEmpty() || tipoDats.isEmpty() || modDats.isEmpty() ||
-            fecDat.isEmpty() || prioDats.isEmpty() || telDats.toString().isEmpty()
-            || precioDats.toString().isEmpty()
+            fecDat.isEmpty() || prioDats.isEmpty() || telTexto.isEmpty() ||
+            precioTexto.isEmpty()
         ) {
             Toast.makeText(this, "Complete todas las casillas de datos", Toast.LENGTH_LONG).show()
         } else {
+            // Validamos que los campos de texto no sean números
             if (nomDats.toDoubleOrNull() != null || apePDats.toDoubleOrNull() != null ||
                 localiDats.toDoubleOrNull() != null || modDats.toDoubleOrNull() != null ||
                 prioDats.toDoubleOrNull() != null
             ) {
-                Toast.makeText(
-                    this, "Deben de tener solo texto",
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(this, "Deben de tener solo texto", Toast.LENGTH_LONG).show()
             } else {
-                val infoReg = datos(
-                    nombreDatos = NombreReg.text.toString(),
-                    apePaDatos = ApePaternoReg.text.toString(),
-                    horaDatos = HoraReg.text.toString(),
-                    localidadDatos = LocalidadReg.text.toString(),
-                    tipoDispDatos = TipoDispReg.selectedItem.toString(),
-                    modeloDatos = ModeloReg.text.toString(),
-                    fechaDatos = FechaReg.text.toString(),
-                    telefonoDatos = TelefonoReg.text.toString().toLongOrNull() ?: 0,
-                    precioDatos = PrecioReg.text.toString().toDoubleOrNull() ?: 0.0,
-                    prioridadDatos = PriorReg.selectedItem.toString(),
-                )
-                guardarenbd();
-                registroServicio.add(infoReg);
-                Toast.makeText(
-                    this, "Agregaste el servicio",
-                    Toast.LENGTH_LONG
-                ).show()
+                val telDats = telTexto.toLongOrNull()
+                val precioDats = precioTexto.toDoubleOrNull()
+
+                // Validamos que teléfono y precio sean números válidos
+                if (telDats == null || precioDats == null) {
+                    Toast.makeText(this, "Debe ingresar numeros", Toast.LENGTH_LONG).show()
+                } else {
+                    val infoReg = datos(
+                        nombreDatos = nomDats,
+                        apePaDatos = apePDats,
+                        horaDatos = horaDats,
+                        localidadDatos = localiDats,
+                        tipoDispDatos = tipoDats,
+                        modeloDatos = modDats,
+                        fechaDatos = fecDat,
+                        telefonoDatos = telDats,
+                        precioDatos = precioDats,
+                        prioridadDatos = prioDats
+                    )
+                    guardarenbd()
+                    registroServicio.add(infoReg)
+                    Toast.makeText(this, "Agregaste el servicio", Toast.LENGTH_LONG).show()
+                }
             }
         }
     }
 
     private fun guardarenbd()
     {
-        val url = "http://172.16.110.82/ServicioBD/insertar.php"
+        val url = "http://192.168.100.169/ServicioBD/insertar.php"
         val parametros = JSONObject()
         parametros.put("nombre", NombreReg.text.toString());
         parametros.put("apepat", ApePaternoReg.text.toString());

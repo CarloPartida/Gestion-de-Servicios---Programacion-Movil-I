@@ -134,7 +134,7 @@ class eliminar : AppCompatActivity() {
     }
 
     private fun eliminarenbd() {
-        val url = "http://172.16.110.82/ServicioBD/eliminar.php"
+        val url = "http://192.168.100.169/ServicioBD/eliminar.php"
 
         val parametros = JSONObject()
         parametros.put("id", ideliminar)

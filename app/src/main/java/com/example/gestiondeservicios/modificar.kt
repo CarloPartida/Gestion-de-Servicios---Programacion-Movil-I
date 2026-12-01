@@ -162,7 +162,7 @@ class modificar : AppCompatActivity() {
 
     private fun modificarenbd()
     {
-        val url = "http://172.16.110.82/ServicioBD/modificar.php"
+        val url = "http://192.168.100.169/ServicioBD/modificar.php"
 
         val parametros = JSONObject()
         parametros.put("id", servicio.registroServicio[posactual].idDatos)

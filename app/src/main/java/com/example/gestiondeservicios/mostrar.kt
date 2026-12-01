@@ -129,7 +129,7 @@ class mostrar : AppCompatActivity() {
 
     private fun consultarbd()
     {
-        val url = "http://172.16.110.82/ServicioBD/mostrar.php"
+        val url = "http://192.168.100.169/ServicioBD/mostrar.php"
 
         val pet = JsonArrayRequest(
             Request.Method.POST,
